@@ -5,3 +5,37 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Scan {
+  id        String    @id @default(uuid())
+  target    String
+  type      String
+  status    String    @default("pending")
+  summary   Json?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  projects  Project[]
+}
+
+model Project {
+  id            String   @id @default(uuid())
+  gitlabId      Int
+  name          String
+  webUrl        String
+  defaultBranch String?
+  scanId        String
+  scan          Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  issues        Issue[]
+  createdAt     DateTime @default(now())
+}
+
+model Issue {
+  id        String   @id @default(uuid())
+  category  String
+  severity  String
+  detail    String
+  filePath  String?
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
