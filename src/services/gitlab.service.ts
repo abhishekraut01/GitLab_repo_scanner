@@ -14,6 +14,8 @@ export interface TreeItem {
   type: 'blob' | 'tree';
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function paginatedFetch<T>(baseUrl: string): Promise<T[]> {
   const results: T[] = [];
   let page = 1;
@@ -21,9 +23,21 @@ async function paginatedFetch<T>(baseUrl: string): Promise<T[]> {
   while (true) {
     const separator = baseUrl.includes('?') ? '&' : '?';
     const url = `${baseUrl}${separator}per_page=100&page=${page}`;
-    const res = await fetch(url);
 
-    if (!res.ok) break;
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url);
+
+      if (res.status === 429 || res.status === 403) {
+        const retryAfter = parseInt(res.headers.get('Retry-After') ?? '', 10);
+        const delay = retryAfter > 0 ? retryAfter * 1000 : 2000 * (attempt + 1);
+        await sleep(delay);
+        continue;
+      }
+      break;
+    }
+
+    if (!res || !res.ok) break;
 
     const data = (await res.json()) as T[];
     if (data.length === 0) break;
