@@ -135,12 +135,15 @@ Base URL: `http://localhost:8000/api/v1`
 }
 ```
 
-**curl:**
-```bash
-curl -X POST http://localhost:8000/api/v1/scans \
-  -H "Content-Type: application/json" \
-  -d '{"target": "fdroid", "type": "group"}'
-```
+**Postman:**
+| Setting       | Value                                       |
+|---------------|---------------------------------------------|
+| Method        | `POST`                                      |
+| URL           | `http://localhost:8000/api/v1/scans`         |
+| Body tab      | `raw` → `JSON`                              |
+| Body content  | `{"target": "fdroid", "type": "group"}`      |
+
+Copy the `data.id` from the response — you'll need it to poll status and fetch the report.
 
 ---
 
@@ -166,10 +169,11 @@ curl -X POST http://localhost:8000/api/v1/scans \
 }
 ```
 
-**curl:**
-```bash
-curl http://localhost:8000/api/v1/scans
-```
+**Postman:**
+| Setting | Value                                      |
+|---------|--------------------------------------------|
+| Method  | `GET`                                      |
+| URL     | `http://localhost:8000/api/v1/scans`        |
 
 ---
 
@@ -225,10 +229,13 @@ curl http://localhost:8000/api/v1/scans
 }
 ```
 
-**curl:**
-```bash
-curl http://localhost:8000/api/v1/scans/37190f0d-f3bc-48ef-88e6-4d2edfc5ec4d
-```
+**Postman:**
+| Setting | Value                                                              |
+|---------|--------------------------------------------------------------------|
+| Method  | `GET`                                                              |
+| URL     | `http://localhost:8000/api/v1/scans/<scan-id>`                     |
+
+Replace `<scan-id>` with the UUID returned from `POST /scans`. Keep polling this endpoint until `status` changes from `"scanning"` to `"completed"` or `"failed"`.
 
 ---
 
@@ -261,10 +268,13 @@ curl http://localhost:8000/api/v1/scans/37190f0d-f3bc-48ef-88e6-4d2edfc5ec4d
 }
 ```
 
-**curl:**
-```bash
-curl http://localhost:8000/api/v1/scans/37190f0d-f3bc-48ef-88e6-4d2edfc5ec4d/report
-```
+**Postman:**
+| Setting | Value                                                              |
+|---------|--------------------------------------------------------------------|
+| Method  | `GET`                                                              |
+| URL     | `http://localhost:8000/api/v1/scans/<scan-id>/report`              |
+
+Replace `<scan-id>` with the UUID. Best called after scan status is `"completed"`.
 
 ---
 
@@ -405,19 +415,19 @@ npm run dev
 ```
 Server starts at `http://localhost:8000`.
 
-### 6. Test it
-```bash
-# Start a scan
-curl -X POST http://localhost:8000/api/v1/scans \
-  -H "Content-Type: application/json" \
-  -d '{"target": "fdroid", "type": "group"}'
+### 6. Test with Postman
 
-# Poll for status
-curl http://localhost:8000/api/v1/scans/<scan-id>
+1. **Start a scan** — `POST http://localhost:8000/api/v1/scans`
+   - Body tab → `raw` → `JSON`
+   - Body: `{"target": "fdroid", "type": "group"}`
+   - Copy the `data.id` from the 201 response
 
-# Get flat report
-curl http://localhost:8000/api/v1/scans/<scan-id>/report
-```
+2. **Poll for status** — `GET http://localhost:8000/api/v1/scans/<scan-id>`
+   - Replace `<scan-id>` with the UUID from step 1
+   - Repeat until `status` is `"completed"` or `"failed"`
+
+3. **Get flat report** — `GET http://localhost:8000/api/v1/scans/<scan-id>/report`
+   - Shows all issues across all projects in a flat array
 
 ---
 
