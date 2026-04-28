@@ -1,10 +1,13 @@
 import express, { type NextFunction, type Request, type Response } from 'express'
+import cors from 'cors'
 
 import apiRoutes from './routes/index.routes.js'
 import errorHandler from './middlewares/globalErrorHandler.middleware.js'
 import { ApiResponse } from './utils/apiResponse.js'
 
 const app = express()
+
+app.use(cors())
 
 app.use(express.json())
 
